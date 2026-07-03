@@ -16,6 +16,7 @@ Front end:
 
 Back end:  
 * Maven project using Spring Boot Framework (Java)
+* Uses [Equation parser project](https://github.com/guido-coding/equationparser) to calculate results from entered equation. Install .jar files located in the lib directory in the local Maven respository and update pom.xml file.
 
 ## Example
 <img width="378" height="1171" alt="webodesolverfull" src="https://github.com/user-attachments/assets/64065197-0897-4752-a6a2-9f8e59fac3fe" />
