@@ -2,9 +2,11 @@ package nl.guidobreuer.webodesolver.controller;
 
 import java.io.IOException;
 import java.text.DateFormat;
+import java.time.Duration;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import equationparser.InvalidEquationException;
+import io.github.bucket4j.Bucket;
+import jakarta.servlet.http.HttpServletRequest;
 import nl.guidobreuer.webodesolver.dto.GraphDTO;
 import nl.guidobreuer.webodesolver.dto.IntegrationInstructionDTO;
 import nl.guidobreuer.webodesolver.dto.ModelConstantsDTO;
@@ -30,12 +34,47 @@ import nl.guidobreuer.webodesolver.model.ODEModel;
 @RestController
 public class WebOdeSolverController {
 	
+	// bucket with capacity 10 tokens and with refilling speed 1 token per each 30 second
+	private Bucket createBucket(String ip) {
+		return Bucket.builder()
+			      .addLimit(limit -> limit.capacity(10).refillGreedy(2, Duration.ofMinutes(1)))
+			      .build();
+	}
+	
+	private final Map<String, Bucket> bucketMap = new ConcurrentHashMap<>();
+	
+	private String extractClientIp(HttpServletRequest request) {
+	    String header = request.getHeader("X-Forwarded-For");
+	    if (header != null && !header.isBlank()) {
+	        String[] ips = header.split(",");
+	        return ips[0].trim();
+	    }
+
+	    String fallback = request.getHeader("X-Real-IP");
+	    if (fallback != null && !fallback.isBlank()) {
+	        return fallback.trim();
+	    }
+
+	    return request.getRemoteAddr();
+	}
+	
+	private void checkBucket(HttpServletRequest request) {
+		String ip = extractClientIp(request);
+		Bucket bucket = bucketMap.computeIfAbsent(ip, this::createBucket);
+		if (!bucket.tryConsume(1)) {
+			throw new IllegalStateException("Server timeout. Too many requests. Please wait and try again.");
+		}
+	}
 	
 	@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:4173", "https://apps.guidobreuer.nl"})
 	@PostMapping("/plotuserdata")
 	public List<GraphDTO> plotUserdata(
+			HttpServletRequest request,
 			@RequestBody Map<String, Object> body) throws InvalidEquationException, InvalidInputException {
 
+		
+		checkBucket(request);
+		
 		long start = System.currentTimeMillis();
 		
 		IntegrationInstructionDTO integrationInstruction = IntegrationInstructionDTO.createIntegrationInstruction(body);
@@ -57,6 +96,7 @@ public class WebOdeSolverController {
 		DatasetBuilder.appendUserdataDataset(output, expdata, model);
 		
 		long end = System.currentTimeMillis();
+		System.out.print(extractClientIp(request) + " --- ");
 		System.out.print(DateFormat.getDateTimeInstance().format(new Date()) + ": --- ");
 		System.out.println("duration: " + (end-start) + " ms");
 		
@@ -68,8 +108,11 @@ public class WebOdeSolverController {
 	@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:4173", "https://apps.guidobreuer.nl"})
 	@PostMapping("/estimateparams")
 	public ParamEstimationDTO estimateParams(
+			HttpServletRequest request,
 			@RequestBody Map<String, Object> body) throws InvalidEquationException, InvalidInputException {
 
+		checkBucket(request);
+		
 		long start = System.currentTimeMillis();
 		
 		//extract all parameters and setup model
@@ -116,6 +159,7 @@ public class WebOdeSolverController {
 		DatasetBuilder.appendUserdataDataset(output, expdata, model);
 		
 		long end = System.currentTimeMillis();
+		System.out.print(extractClientIp(request) + " --- ");
 		System.out.print(DateFormat.getDateTimeInstance().format(new Date()) + ": --- ");
 		System.out.println("duration: " + (end-start) + " ms");
 		
@@ -130,8 +174,11 @@ public class WebOdeSolverController {
 	@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:4173", "https://apps.guidobreuer.nl"})
 	@PostMapping("/integrate")
 	public List<GraphDTO> integrate(
+			HttpServletRequest request,
 			@RequestBody Map<String, Object> body) throws InvalidEquationException, InvalidInputException {
 
+		checkBucket(request);
+		
 		long start = System.currentTimeMillis();
 		
 		IntegrationInstructionDTO integrationInstruction = IntegrationInstructionDTO.createIntegrationInstruction(body);
@@ -140,8 +187,6 @@ public class WebOdeSolverController {
 		Integrator integrator = new Integrator(integrationInstruction.integrationParameters().algorithm());
 		List<Map<String, Double>> result = integrator.integrate(integrationInstruction.integrationParameters().start(), integrationInstruction.integrationParameters().end(), integrationInstruction.integrationParameters().stepsize(), model);
 		
-		//System.out.println(result.size());
-		
 		Map<String, double[]> expdata = null;
 		try {
 			expdata = DatasetBuilder.mapData(integrationInstruction.expdata());
@@ -149,14 +194,13 @@ public class WebOdeSolverController {
 			System.err.println(e.getMessage());
 		}
 		
-		//List<GraphDTO> output = DatasetBuilder.buildDataset(result, model, expdata);
-		
 		List<GraphDTO> output = DatasetBuilder.createDataset(model);
 		DatasetBuilder.appendModelDataset(output, result, model);
 		DatasetBuilder.appendUserdataDataset(output, expdata, model);
 		
 		
 		long end = System.currentTimeMillis();
+		System.out.print(extractClientIp(request) + " --- ");
 		System.out.print(DateFormat.getDateTimeInstance().format(new Date()) + ": --- ");
 		System.out.println("duration: " + (end-start) + " ms");
 		
@@ -168,11 +212,13 @@ public class WebOdeSolverController {
 	@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:4173", "https://apps.guidobreuer.nl"})
 	@PostMapping("/integrate/{variable}")
 	public List<GraphDTO> variable(
+			HttpServletRequest request,
 			@RequestBody Map<String, Object> body,
 			@PathVariable String variable) throws InvalidEquationException, InvalidInputException {
 		
+		checkBucket(request);
+		
 		long start = System.currentTimeMillis();
-		//System.out.println("Performing sensitivity analysis for: " + variable);
 		
 		IntegrationInstructionDTO integrationInstruction = IntegrationInstructionDTO.createIntegrationInstruction(body);
 		ODEModel model = new ODEModel(integrationInstruction.odeModel());
@@ -191,7 +237,6 @@ public class WebOdeSolverController {
 		List<GraphDTO> output = DatasetBuilder.createDataset(model);
 		DatasetBuilder.appendUserdataDataset(output, expdata, model);
 
-		
 		
 		//model data
 		double baseValue = model.getConstantValue(variable);
@@ -212,6 +257,7 @@ public class WebOdeSolverController {
 		
 		
 		long end = System.currentTimeMillis();
+		System.out.print(extractClientIp(request) + " --- ");
 		System.out.print(DateFormat.getDateTimeInstance().format(new Date()) + ": --- ");
 		System.out.println("duration: " + (end-start) + " ms");
 		
@@ -223,8 +269,7 @@ public class WebOdeSolverController {
 	
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<String> handleInvalidInputException(Exception ex) {
-		ex.printStackTrace();
-		
+		System.err.println(ex.getMessage());
 		
 		String errorMessage = ex.getClass().getSimpleName() + ": " + ex.getMessage();
 		
