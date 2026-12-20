@@ -1,6 +1,9 @@
 
-import {Header} from './App.jsx';
 import {useState} from 'react';
+import {Header} from './Header.jsx';
+
+
+
 
 //Thorium
 const thoriumOdeModel = {
