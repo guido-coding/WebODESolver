@@ -205,6 +205,7 @@ input[type='number'] {
   text-align: center;
   width: 100%;
   display: block;
+  margin-top: 20px;
 }
 
 .tab td, .tab th {
@@ -223,7 +224,7 @@ table {
   margin: auto;
 }
 
-#imagedestination {
+.centered {
   text-align: center;
   width: 100%;
   display: block;

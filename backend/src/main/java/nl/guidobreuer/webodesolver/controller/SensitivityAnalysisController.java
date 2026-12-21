@@ -1,6 +1,7 @@
 package nl.guidobreuer.webodesolver.controller;
 
-import java.util.HashMap;
+import java.text.DateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -17,6 +18,7 @@ import nl.guidobreuer.webodesolver.dto.IntegrationInstructionDTO;
 import nl.guidobreuer.webodesolver.exception.InvalidInputException;
 import nl.guidobreuer.webodesolver.model.Integrator;
 import nl.guidobreuer.webodesolver.model.ODEModel;
+import nl.guidobreuer.webodesolver.util.BucketManager;
 
 @RestController
 public class SensitivityAnalysisController {
@@ -30,6 +32,8 @@ public class SensitivityAnalysisController {
 			@PathVariable String constant2,
 			@PathVariable String variable) throws InvalidEquationException, InvalidInputException {
 		
+		String ip = BucketManager.checkBucket(request);
+		long start = System.currentTimeMillis();
 		
 		
 		IntegrationInstructionDTO integrationInstruction = IntegrationInstructionDTO.createIntegrationInstruction(body);
@@ -70,20 +74,13 @@ public class SensitivityAnalysisController {
 			}
 		}
 		
+		long end = System.currentTimeMillis();
+		System.out.print(ip + " --- ");
+		System.out.print(DateFormat.getDateTimeInstance().format(new Date()) + " --- ");
+		System.out.print("Sensitivity analysis 2D --- ");		
+		System.out.println("duration: " + (end-start) + " ms");
 		
 		return ResponseEntity.ok().body(results);
-		
-		
-		
-		
-		
-		
-		/*
-		Map<String, String> result = new HashMap<>();
-		result.put("var 1", variable1);
-		result.put("var 2", variable2);		
-		return ResponseEntity.ok().body(result);
-		*/
 	}
 	
 	

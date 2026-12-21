@@ -1,5 +1,6 @@
 import {Header} from './Header.jsx';
 import {useState} from 'react';
+import { apiurl } from './App.jsx';
 
 export function Data({expData, setExpData, odemodel, integrationParams, setErrorMessage, setGraphData}) {
   const [visible, setVisible] = useState(true);
@@ -10,6 +11,8 @@ export function Data({expData, setExpData, odemodel, integrationParams, setError
       model: odemodel,
       expdata: expData
     };
+
+    //console.log(body);
 
     try {
       fetch(apiurl + "plotuserdata", {
@@ -30,13 +33,15 @@ export function Data({expData, setExpData, odemodel, integrationParams, setError
       .then(data => {
         setGraphData(data);
         setErrorMessage(null);
+        const element = document.getElementById('graphpanel');
+        element?.scrollIntoView({behavior: 'smooth'}); 
       })
       .catch((error) => {;
           setErrorMessage(error.toString());
       });
 
     } catch(e) {
-      console.log("error 2");
+      console.log(e);
     }
   }
 
@@ -58,7 +63,7 @@ export function Data({expData, setExpData, odemodel, integrationParams, setError
             <hr />
             <label>
               <p>Data:</p>
-              <p><textarea cols="80" rows="6" value={expData} onChange={e => setExpData(e.target.value)} /></p>
+              <p><textarea cols="80" rows="6" placeholder="t: 0; 0.5; 1.0; 1.5&#10;Ra228: 4; 5.5; 7.0; 3.5" value={expData} onChange={e => setExpData(e.target.value)} /></p>
             </label>
             <div className="intbutton">
               <p>

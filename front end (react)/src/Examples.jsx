@@ -262,7 +262,7 @@ const biomassSimpleInitialIntegrationParams = {
   algorithm: "RK4",
 };
 
-const biomassSimpleData = "t_hours: 0; 5; 10; 15; 20\nBiomass: 2; 3; 8; 20; 19\nsubstrate: 49; 45; 35; 5; 0";
+const biomassSimpleData = "t: 0; 5; 10; 15; 20\nBiomass: 2; 3; 8; 20; 19\nsubstrate: 49; 45; 35; 5; 0";
 
 const biomassSimple = {
   model: biomassSimpleOdeModel,
