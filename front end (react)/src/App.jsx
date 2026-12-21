@@ -10,12 +10,13 @@ import { initialIntegrationParams } from './InitialState.jsx';
 import {useState} from 'react';
 
 
-export const apiurl = "http://localhost:8080/";
+//export const apiurl = "http://localhost:8080/";
 //export const apiurl = "https://apps.guidobreuer.nl/odesolverapi/"
+export const apiurl = document.getElementById("odesolveapi").value;
 
-export const imageapiurl = "http://localhost:8081/";
+//export const imageapiurl = "http://localhost:8081/";
 //export const imageapiurl = "https://apps.guidobreuer.nl/api/";
-
+export const imageapiurl = document.getElementById("imageapi").value;
 
 
 function App() {
