@@ -52,6 +52,7 @@ public class Integrator {
 		double t = start+stepsize;
 		double currentStepsize = stepsize;
 		int adjustmentCounter = 0;
+		@SuppressWarnings("unused")
 		int rejected = 0;
 		while (t <= end) {
 			
