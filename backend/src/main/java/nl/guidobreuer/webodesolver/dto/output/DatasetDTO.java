@@ -1,8 +1,11 @@
-package nl.guidobreuer.webodesolver.dto;
+package nl.guidobreuer.webodesolver.dto.output;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DTO is used as output.
+ */
 public class DatasetDTO {
 
 	private final String label;

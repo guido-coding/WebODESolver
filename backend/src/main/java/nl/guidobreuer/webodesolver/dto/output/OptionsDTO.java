@@ -1,5 +1,8 @@
-package nl.guidobreuer.webodesolver.dto;
+package nl.guidobreuer.webodesolver.dto.output;
 
+/**
+ * DTO is used as output
+ */
 public class OptionsDTO {
 
 	private final boolean maintainAspectRatio = false;

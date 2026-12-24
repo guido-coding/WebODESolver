@@ -6,11 +6,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
-import equationparser.EquationParser;
 import equationparser.InvalidEquationException;
-import nl.guidobreuer.webodesolver.dto.ODEEquationDTO;
-import nl.guidobreuer.webodesolver.dto.ODEModelDTO;
+import nl.guidobreuer.webodesolver.dto.input.ODEEquationDTO;
+import nl.guidobreuer.webodesolver.dto.input.ODEModelDTO;
 import nl.guidobreuer.webodesolver.exception.InvalidInputException;
 import nl.guidobreuer.webodesolver.exception.NaNResultException;
 
@@ -25,6 +26,16 @@ public class ODEModel {
 	private final Map<String, Double> constants;
 	private final Map<String, String> constantsUoM;
 
+	/**
+	 * 
+	 * Constructs ODEModel from a ODEModelDTO.
+	 * 
+	 * 
+	 * @param modelDTO
+	 * @throws InvalidEquationException in case the provided equation is not a valid mathematical expression.
+	 * @throws InvalidInputException in case of duplicate model variables or constants
+	 * @throws IllegalArgumentException in case of non numeric constant values.
+	 */
 	public ODEModel(ODEModelDTO modelDTO) throws InvalidEquationException, InvalidInputException {
 		dependentVar = modelDTO.dependentVar();
 		depVarUoM = modelDTO.uom();
@@ -95,12 +106,21 @@ public class ODEModel {
 		return initialValues;
 	}
 	
+	/**
+	 * 
+	 * solve the equations (calculate differentials) for each independent variable. 
+	 * 
+	 * @param parameterValues
+	 * @return a map containing key value pairs for each independent variable. The independent variable names are used as keys and the calculated differentials are used as values.
+	 * @throws InvalidEquationException
+	 * @throws NaNResultException
+	 */
 	public Map<String, Double> solveEquations(Map<String, Double> parameterValues) throws InvalidEquationException, NaNResultException {
-		Map<String, Double> result = new HashMap<String, Double>();
-		
-		Map<String, Double> inputValues = new HashMap<String, Double>();
+		final Map<String, Double> inputValues = new HashMap<String, Double>();
 		inputValues.putAll(parameterValues);
 		inputValues.putAll(constants);
+		
+		final Map<String, Double> result = new ConcurrentHashMap<String, Double>();
 		
 		for (ODEEquation eq : equations) {
 			result.put(eq.getVariable(), eq.solveEquation(inputValues));
@@ -119,6 +139,12 @@ public class ODEModel {
 		return val.doubleValue();
 	}
 	
+	/**
+	 * Sets a new value to constant
+	 * @param constant
+	 * @param value
+	 * @return the previously associated value of the constant.
+	 */
 	public double setConstantValue(String constant, double value) {
 		return constants.put(constant, value);
 	}
@@ -143,45 +169,3 @@ public class ODEModel {
 }
 
 
-class ODEEquation {
-	
-	private final String variable;
-	private final String equationText;
-	private final EquationParser equation;
-	private final boolean allowNegative;
-	private final String uom;
-	
-	ODEEquation(ODEEquationDTO eq) throws InvalidEquationException {
-		variable = eq.variable();
-		equationText = eq.equation();
-		equation = new EquationParser(equationText);
-		allowNegative = eq.allownegative();
-		uom = eq.uom();
-	}
-
-	String getVariable() {
-		return variable;
-	}
-
-	EquationParser getEquation() {
-		return equation;
-	}
-	
-	double solveEquation(Map<String, Double> parameterValues) throws InvalidEquationException, NaNResultException {
-		double value = equation.resolveEquation(parameterValues);
-		if (Double.isFinite(value)) {
-			return value;
-		} else {
-			throw new NaNResultException("naN encountered");
-		}
-	}
-	
-	boolean allowsNegative() {
-		return allowNegative;
-	}
-
-	String getUoM() {
-		return uom;
-	}
-	
-}

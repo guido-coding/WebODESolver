@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import equationparser.InvalidEquationException;
 import jakarta.servlet.http.HttpServletRequest;
-import nl.guidobreuer.webodesolver.dto.IntegrationInstructionDTO;
+import nl.guidobreuer.webodesolver.dto.input.IntegrationInstructionDTO;
 import nl.guidobreuer.webodesolver.exception.InvalidInputException;
 import nl.guidobreuer.webodesolver.model.Integrator;
 import nl.guidobreuer.webodesolver.model.ODEModel;

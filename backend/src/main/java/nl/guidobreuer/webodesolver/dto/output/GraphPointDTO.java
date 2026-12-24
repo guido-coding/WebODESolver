@@ -1,7 +1,11 @@
-package nl.guidobreuer.webodesolver.dto;
+package nl.guidobreuer.webodesolver.dto.output;
 
-public class GraphPointDTO {
+/**
+ * DTO is used as output.
+ */
+public record GraphPointDTO(double x, double y) {
 
+	/*
 	private final double x;
 	private final double y;
 	
@@ -17,5 +21,6 @@ public class GraphPointDTO {
 	public double getY() {
 		return y;
 	}
+	*/
 	
 }

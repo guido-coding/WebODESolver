@@ -14,16 +14,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import equationparser.InvalidEquationException;
 import jakarta.servlet.http.HttpServletRequest;
-import nl.guidobreuer.webodesolver.dto.GraphDTO;
-import nl.guidobreuer.webodesolver.dto.IntegrationInstructionDTO;
-import nl.guidobreuer.webodesolver.dto.ModelConstantsDTO;
-import nl.guidobreuer.webodesolver.dto.ParamEstimationDTO;
+import nl.guidobreuer.webodesolver.dto.input.IntegrationInstructionDTO;
+import nl.guidobreuer.webodesolver.dto.input.ModelConstantsDTO;
+import nl.guidobreuer.webodesolver.dto.output.GraphDTO;
+import nl.guidobreuer.webodesolver.dto.output.ParamEstimationDTO;
 import nl.guidobreuer.webodesolver.exception.InvalidInputException;
 import nl.guidobreuer.webodesolver.model.DatasetBuilder;
-import nl.guidobreuer.webodesolver.model.ParameterEstimator;
 import nl.guidobreuer.webodesolver.util.BucketManager;
 import nl.guidobreuer.webodesolver.model.Integrator;
 import nl.guidobreuer.webodesolver.model.ODEModel;
+import nl.guidobreuer.webodesolver.model.optimization.ParameterEstimator;
 
 
 @RestController
@@ -170,7 +170,6 @@ public class WebOdeSolverController {
 		System.out.print(DateFormat.getDateTimeInstance().format(new Date()) + " --- ");
 		System.out.print("Integrate --- ");		
 		System.out.println("duration: " + (end-start) + " ms");
-		
 		return output;
 
 	}

@@ -1,10 +1,15 @@
-package nl.guidobreuer.webodesolver.dto;
+package nl.guidobreuer.webodesolver.dto.output;
 
 import java.util.List;
 import java.util.Map;
 
-public class ParamEstimationDTO {
+/**
+ * DTO is used as output
+ */
+public record ParamEstimationDTO(List<GraphDTO> graphdata, Map<String, Double> estimatedParams) {
 
+	
+	/*
 	private final List<GraphDTO> graphdata;
 	private final Map<String, Double> estimatedParams;
 	
@@ -22,5 +27,6 @@ public class ParamEstimationDTO {
 	public Map<String, Double> getEstimatedParams() {
 		return estimatedParams;
 	}
+	*/
 	
 }

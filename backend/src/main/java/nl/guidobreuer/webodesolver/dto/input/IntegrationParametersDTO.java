@@ -1,9 +1,12 @@
-package nl.guidobreuer.webodesolver.dto;
+package nl.guidobreuer.webodesolver.dto.input;
 
 import java.util.Map;
 
 import nl.guidobreuer.webodesolver.exception.InvalidInputException;
 
+/**
+ * DTO is used for input.
+ */
 public record IntegrationParametersDTO(double start, double end, double stepsize, String algorithm) {
 	
 

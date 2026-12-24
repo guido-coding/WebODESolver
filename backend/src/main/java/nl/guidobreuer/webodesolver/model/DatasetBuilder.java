@@ -6,42 +6,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import nl.guidobreuer.webodesolver.dto.DatasetDTO;
-import nl.guidobreuer.webodesolver.dto.GraphDTO;
-import nl.guidobreuer.webodesolver.dto.OptionsDTO;
-
-/*
- * List of graphs (map)
- * 		Map, entry datasets (list)
- * 			List of datasets (map)
- * 				Map per dataset, 
- * 					label,
- * 					line
- * 					backgroundcolor
- * 					data
- * 						list of maps containing x,y pairs
- */
-/*
-return """
-[
-	{
-		"datasets":
-			[
-				{
-					"label":"Scatter Dataset",
-					"data":[{"x":-10,"y":0},{"x":0,"y":10},{"x":10,"y":5},{"x":-10.5,"y":5.5}],
-					"backgroundColor":"rgb(255, 99, 132)"
-				},{
-					"label":"Scatter Dataset 2",
-					"showLine":true,
-					"data":[{"x":-4,"y":1},{"x":2,"y":8},{"x":1,"y":9},{"x":10.5,"y":4.5}],
-					"backgroundColor":"rgb(0, 99, 132)"
-				}
-			]
-	}
-]
-		""";
-		*/
+import nl.guidobreuer.webodesolver.dto.output.DatasetDTO;
+import nl.guidobreuer.webodesolver.dto.output.GraphDTO;
+import nl.guidobreuer.webodesolver.dto.output.OptionsDTO;
 
 public class DatasetBuilder {
 	
@@ -120,18 +87,14 @@ public class DatasetBuilder {
 		return appendModelDataset(graphs, results, model, null);
 	}
 	
-	/*
-	public static List<GraphDTO> appendModelDataset(List<GraphDTO> graphs, List<Map<String, Double>> results, ODEModel model, String suffix) {
-		return appendModelDataset(graphs, results, model, suffix, 0);
-	}
-	*/
+
 	
 	public static List<GraphDTO> appendModelDataset(List<GraphDTO> graphs, List<Map<String, Double>> results, ODEModel model, String suffix) {
 		//iterate over all model variables
 		
 		for (GraphDTO datasetMap : graphs) {
-			List<DatasetDTO> listOfDatasets = datasetMap.getDatasets();
-			DatasetDTO modelDataset = createModelDataset(datasetMap.getVariable(), suffix, model, results, listOfDatasets.size());
+			List<DatasetDTO> listOfDatasets = datasetMap.datasets();
+			DatasetDTO modelDataset = createModelDataset(datasetMap.variable(), suffix, model, results, listOfDatasets.size());
 			listOfDatasets.add(modelDataset);
 		}
 		
@@ -140,15 +103,6 @@ public class DatasetBuilder {
 	
 	public static List<GraphDTO> appendUserdataDataset(List<GraphDTO> graphs, Map<String, double[]> expdata, ODEModel model) {
 		//iterate over all model variables
-		/*
-		for (GraphDTO datasetMap : graphs) {
-			List<DatasetDTO> listOfDatasets = datasetMap.getDatasets();
-			DatasetDTO userdataDataset = createUserDataDataset(datasetMap.getVariable(), model, expdata);
-			if (userdataDataset != null) {
-				listOfDatasets.add(userdataDataset);
-			}
-		}
-		*/
 		
 		if (expdata == null) {
 			return graphs;
@@ -166,8 +120,8 @@ public class DatasetBuilder {
 			}
 			
 			for (GraphDTO datasetMap : graphs) {
-				if (var.equals(datasetMap.getVariable())) {					
-					List<DatasetDTO> listOfDatasets = datasetMap.getDatasets();
+				if (var.equals(datasetMap.variable())) {					
+					List<DatasetDTO> listOfDatasets = datasetMap.datasets();
 					listOfDatasets.add(userdataDataset);
 					continue outer;
 				}

@@ -1,10 +1,11 @@
-package nl.guidobreuer.webodesolver.model;
+package nl.guidobreuer.webodesolver.model.optimization;
 
 import java.util.HashMap;
 import java.util.Map;
 
 import equationparser.InvalidEquationException;
-import nl.guidobreuer.webodesolver.dto.ModelConstantsDTO;
+import nl.guidobreuer.webodesolver.dto.input.ModelConstantsDTO;
+import nl.guidobreuer.webodesolver.model.ODEModel;
 
 class GradientDescentParameterEstimator extends ParameterEstimator  {
 	

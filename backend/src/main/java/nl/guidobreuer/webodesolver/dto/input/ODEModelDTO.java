@@ -1,4 +1,4 @@
-package nl.guidobreuer.webodesolver.dto;
+package nl.guidobreuer.webodesolver.dto.input;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,6 +6,9 @@ import java.util.Map;
 
 import nl.guidobreuer.webodesolver.exception.InvalidInputException;
 
+/**
+ * DTO is used for input.
+ */
 public record ODEModelDTO(String dependentVar, String uom, List<ODEEquationDTO> equations, List<Map<String, Object>> constants) {
 	
 	

@@ -1,7 +1,10 @@
-package nl.guidobreuer.webodesolver.dto;
+package nl.guidobreuer.webodesolver.dto.input;
 
 import java.util.Map;
 
+/**
+ * DTO is used for input.
+ */
 public record ODEEquationDTO(
 		String variable,
 		String uom,
